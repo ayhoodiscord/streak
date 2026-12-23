@@ -37,7 +37,7 @@ jobs:
 
           payload = {
               "username": "Orage",
-              "avatar_url": FIRE,
+              "avatar_url":,
               "allowed_mentions": {"parse": []},
               "embeds": [{
                   "color": 0xFF6B1A,
