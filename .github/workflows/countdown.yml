@@ -36,7 +36,7 @@ jobs:
           title = f"{days} {'day' if days == 1 else 'days'} to go" if days else "It's today! 🎉"
 
           payload = {
-              "username": "Ayhoo Countdown",
+              "username": "Orage",
               "avatar_url": FIRE,
               "allowed_mentions": {"parse": []},
               "embeds": [{
