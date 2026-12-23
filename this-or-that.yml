@@ -1,0 +1,429 @@
+# Put this file at: .github/workflows/this-or-that.yml
+name: Daily This or That
+
+on:
+  schedule:
+    - cron: "7 5 * * *"   # 12:07 WIB (05:07 UTC)
+  workflow_dispatch:       # manual test button
+
+permissions: {}
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Send This or That to Discord
+        env:
+          WEBHOOK_URL: ${{ secrets.WEBHOOK_URL }}
+        run: |
+          python3 - <<'PY'
+          import json, os, urllib.request
+          from datetime import datetime, timedelta, timezone
+
+          FIRE = "https://cdn.jsdelivr.net/gh/jdecked/twemoji@15.1.0/assets/72x72/1f525.png"
+
+          PAIRS = """
+          Coffee|Tea
+          Pizza|Burger
+          Sweet|Salty
+          Spicy|Mild
+          Rice|Noodles
+          Fried chicken|Grilled chicken
+          Ice cream|Cake
+          Chocolate|Vanilla
+          Pancakes|Waffles
+          Sushi|Ramen
+          Tacos|Burritos
+          Fries|Onion rings
+          Milk tea|Fruit juice
+          Soda|Sparkling water
+          Breakfast|Dinner
+          Home cooking|Eating out
+          Donuts|Cookies
+          Mango|Strawberry
+          Banana|Apple
+          Watermelon|Pineapple
+          Cheese|No cheese
+          Ketchup|Mayo
+          Hot soup|Cold salad
+          Popcorn|Nachos
+          Candy|Chips
+          Beef|Seafood
+          Meatballs|Dumplings
+          Fried rice|Fried noodles
+          Iced coffee|Hot coffee
+          Boba|No boba
+          Cats|Dogs
+          Lions|Tigers
+          Sharks|Whales
+          Eagles|Owls
+          Pandas|Koalas
+          Rabbits|Hamsters
+          Dolphins|Penguins
+          Wolves|Foxes
+          Horses|Elephants
+          Snakes|Spiders
+          Parrots|Fish
+          Dragons|Unicorns
+          Dinosaurs alive|Mammoths alive
+          Big dog|Small dog
+          Turtles|Frogs
+          Beach|Mountains
+          City|Countryside
+          Summer|Winter
+          Spring|Autumn
+          Sunrise|Sunset
+          Rainy days|Sunny days
+          Day|Night
+          Forest|Desert
+          Ocean|Space
+          Camping|Hotel
+          Road trip|Plane trip
+          Window seat|Aisle seat
+          Travel alone|Travel in a group
+          Japan|Korea
+          Europe|America
+          Snow|Sand
+          Lake|River
+          Theme park|Water park
+          Museum|Zoo
+          Train|Bus
+          Car|Motorcycle
+          Bicycle|Skateboard
+          Visit the past|Visit the future
+          Moon trip|Deep sea trip
+          Island life|Cabin life
+          Plan the trip|Just go
+          Backpack|Suitcase
+          Big house|Great location
+          Stars|Clouds
+          Thunderstorm|Snowstorm
+          PC|Console
+          Mobile games|PC games
+          Minecraft|Roblox
+          FPS|MOBA
+          Open world|Story mode
+          Single player|Multiplayer
+          Keyboard|Controller
+          Ranked|Casual
+          Attack|Defense
+          Sniper|Shotgun
+          Tank|Support
+          Mage|Warrior
+          Horror games|Puzzle games
+          Racing games|Fighting games
+          Retro games|New games
+          Speedrun|Explore everything
+          Easy mode|Hard mode
+          Battle royale|Team deathmatch
+          Creative mode|Survival mode
+          Solo queue|Full squad
+          Good graphics|Good gameplay
+          Headphones|Speakers
+          Mechanical keyboard|Quiet keyboard
+          Win ugly|Lose with style
+          Play games|Watch streams
+          Android|iPhone
+          Windows|Mac
+          Laptop|Desktop
+          Dark mode|Light mode
+          YouTube|TikTok
+          Instagram|X
+          Text|Call
+          Voice note|Typing
+          Emoji|GIF
+          Memes|Stickers
+          WiFi forever|Battery forever
+          Wireless earbuds|Wired earphones
+          Tablet|E-reader
+          Smartwatch|Classic watch
+          Robot helper|Flying car
+          AI art|Hand drawn art
+          Coding|Designing
+          Frontend|Backend
+          Video editing|Photo editing
+          Camera|Phone camera
+          Discord call|Group chat
+          Mute on|Camera on
+          Silent mode|Vibrate
+          Autocorrect on|Autocorrect off
+          Reply now|Reply later
+          Movies|Series
+          Cinema|Home streaming
+          Anime|Cartoons
+          Sub|Dub
+          Comedy|Horror
+          Action|Romance
+          Sci-fi|Fantasy
+          Books|Movies
+          Manga|Manhwa
+          Heroes|Villains
+          Pop|Rock
+          Hip-hop|Jazz
+          Sad songs|Hype songs
+          Lyrics|Beat
+          Old songs|New songs
+          Live concert|Studio version
+          Guitar|Piano
+          Drums|Bass
+          Singing|Dancing
+          Podcast|Music
+          Documentaries|Reality shows
+          Happy ending|Plot twist
+          Binge it all|One episode a day
+          Spoilers|No spoilers
+          Karaoke|Dance battle
+          Football|Basketball
+          Badminton|Table tennis
+          Swimming|Running
+          Gym|Home workout
+          Cardio|Weights
+          Boxing|Martial arts
+          Chess|Cards
+          Board games|Video games
+          Hiking|Cycling
+          Play sports|Watch sports
+          Team sports|Solo sports
+          Surfing|Snowboarding
+          Volleyball|Futsal
+          Yoga|Dancing
+          Morning workout|Night workout
+          Early bird|Night owl
+          Shower at night|Shower in the morning
+          Nap|Extra sleep
+          Stay in|Go out
+          Party|Chill night
+          Sneakers|Sandals
+          Hoodie|Jacket
+          Shorts|Long pants
+          Black outfit|White outfit
+          Glasses|Contacts
+          Long hair|Short hair
+          Clean desk|Messy desk
+          To-do list|Go with the flow
+          Save money|Spend it
+          Online shopping|Store shopping
+          Cash|E-wallet
+          Gift money|Surprise gift
+          Fan|Air conditioner
+          Big pillow|Thick blanket
+          Cooking|Washing dishes
+          Drawing|Writing
+          Photography|Painting
+          Morning person mood|Midnight thoughts
+          Alarm once|Five alarms
+          Arrive early|Arrive just in time
+          School|Online class
+          Math|English
+          Science|History
+          Group project|Solo project
+          Exam|Presentation
+          Study with music|Study in silence
+          Office job|Work from home
+          High salary|Free time
+          Be the boss|Be on the team
+          Start a business|Join a company
+          Talent|Hard work
+          Front row|Back row
+          Pen|Pencil
+          Paper notes|Digital notes
+          Finish early|Deadline rush
+          Fly|Be invisible
+          Read minds|See the future
+          Super strength|Super speed
+          Teleport|Time travel
+          Talk to animals|Speak every language
+          Never sleep|Never get tired
+          Be famous|Be rich
+          Be funny|Be smart
+          Be brave|Be calm
+          Live underwater|Live in space
+          Magic wand|Genie lamp
+          Vampire|Werewolf
+          Pirate|Ninja
+          Wizard|Knight
+          Zombie apocalypse|Alien invasion
+          Pause time|Rewind time
+          Fire power|Ice power
+          Perfect memory|Instant learning
+          Know the truth|Stay happy
+          Lucky once|Skilled forever
+          Own a castle|Own a yacht
+          Robot pet|Real pet
+          Be a superhero|Be a supervillain
+          Lightsaber|Magic sword
+          Immortality|Nine lives
+          Honesty|Kindness
+          Love|Money
+          Few close friends|Many friends
+          Give advice|Get advice
+          Talk|Listen
+          Lead|Follow
+          Think first|Act first
+          Head|Heart
+          Surprise party|Quiet birthday
+          Compliment|Gift
+          Apologize first|Wait it out
+          Truth|Dare
+          Win the argument|Keep the peace
+          Remember names|Remember faces
+          Dream job|Dream house
+          Fresh start|Keep your story
+          Big goals|Small wins
+          Optimist|Realist
+          Introvert day|Extrovert day
+          Laugh a lot|Sleep well
+          Red|Blue
+          Black|White
+          Green|Purple
+          Gold|Silver
+          Neon|Pastel
+          Vintage style|Futuristic style
+          Minimalist room|RGB room
+          Fireworks|Lanterns
+          New Year party|Birthday party
+          Holiday at home|Holiday abroad
+          Christmas lights|Candles
+          Morning coffee walk|Late night snack run
+          Soto|Bakso
+          Martabak|Churros
+          Avocado|Coconut
+          Yogurt|Pudding
+          Croissant|Bagel
+          Steak|Sashimi
+          Bear|Gorilla
+          Giraffe|Zebra
+          Otters|Seals
+          Volcano|Waterfall
+          Paris|Tokyo
+          Bali|Maldives
+          Aquarium|Planetarium
+          Balloon ride|Submarine ride
+          Northern lights|Total eclipse
+          VR|AR
+          Mouse|Touchpad
+          Big screen|Portable screen
+          Notifications on|Notifications off
+          Screenshot|Screen record
+          Detective story|Superhero story
+          Violin|Saxophone
+          Archery|Bowling
+          Skating|Skiing
+          Bubble bath|Hot shower
+          Socks on|Socks off
+          Stairs|Elevator
+          Umbrella|Raincoat
+          Sunglasses|Cap
+          Bright room|Dim room
+          Art class|Music class
+          Library|Cafe
+          Unlimited food|Unlimited travel
+          Phoenix|Griffin
+          Mermaid|Fairy
+          Treasure map|Time capsule
+          Sing everything|Dance everywhere
+          No internet for a week|No snacks for a month
+          Always warm|Always cool
+          Restart the day|Skip to tomorrow
+          Nasi goreng|Mie goreng
+          Sate|Rendang
+          Peanut butter|Jam
+          Honey|Maple syrup
+          Grapes|Cherries
+          Lemonade|Iced tea
+          Garlic bread|Cheese sticks
+          Hot dog|Sandwich
+          Pasta|Lasagna
+          Crispy|Chewy
+          Kangaroo|Camel
+          Peacock|Flamingo
+          Octopus|Jellyfish
+          Butterfly|Firefly
+          Hedgehog|Squirrel
+          Crocodile|Hippo
+          Jungle safari|Arctic expedition
+          Castle tour|Cave tour
+          Night market|Shopping mall
+          Rooftop|Garden
+          Village morning|City lights
+          Cherry blossoms|Autumn leaves
+          Hot spring|Swimming pool
+          Rainbow|Shooting star
+          Fog|Breeze
+          GTA|Red Dead
+          Mario|Sonic
+          Loot|Level up
+          Stealth|Rush
+          Main quest|Side quests
+          Character creator|Preset hero
+          Pixel art|3D art
+          Boss fight|Puzzle room
+          Farming sim|City builder
+          Co-op|Versus
+          Offline games|Online games
+          Vinyl|Streaming
+          Acoustic|Electric
+          Band|Solo artist
+          Rap battle|Guitar solo
+          Soundtrack|Radio
+          Poster|Figurine
+          Comics|Novels
+          Trailer first|Go in blind
+          Rewatch a favorite|Try something new
+          Thriller|Mystery
+          Stand-up comedy|Magic show
+          Blue pen|Black pen
+          Backpack at front seat|Sling bag
+          Watch face analog|Watch face digital
+          Handwritten letter|Long chat
+          Photo album|Video diary
+          Sleep early|Stay up late
+          Weekend trip|Weekend sleep
+          Big breakfast|Midnight snack
+          Study at night|Study at dawn
+          Explain it|Show it
+          Plan A only|Always a Plan B
+          Speed|Accuracy
+          Quality|Quantity
+          Invent something|Discover something
+          Meet your idol|Meet your future self
+          Unlimited games|Unlimited movies
+          Control the weather|Control gravity
+          """.strip().splitlines()
+
+          now = datetime.now(timezone(timedelta(hours=7)))
+          day = now.timetuple().tm_yday          # 1 to 366
+          a, b = PAIRS[day - 1].strip().split("|")
+
+          payload = {
+              "username": "Ayhoo This or That",
+              "avatar_url": FIRE,
+              "allowed_mentions": {"parse": []},
+              "embeds": [{
+                  "color": 0xFF6B1A,
+                  "author": {"name": "AYHOO • THIS OR THAT"},
+                  "title": f"{a}  or  {b}?",
+                  "description": "Cast your vote below and tell us why in chat!",
+                  "thumbnail": {"url": FIRE},
+                  "footer": {"text": f"Ayhoo • Day {day} of the year"},
+                  "timestamp": now.isoformat(),
+              }],
+              "poll": {
+                  "question": {"text": "Which one do you pick?"},
+                  "answers": [
+                      {"poll_media": {"text": a, "emoji": {"name": "🅰️"}}},
+                      {"poll_media": {"text": b, "emoji": {"name": "🅱️"}}},
+                  ],
+                  "duration": 24,
+                  "allow_multiselect": False,
+              },
+          }
+
+          req = urllib.request.Request(
+              os.environ["WEBHOOK_URL"],
+              data=json.dumps(payload).encode(),
+              headers={"Content-Type": "application/json", "User-Agent": "AyhooThisOrThat/1.0"},
+          )
+          urllib.request.urlopen(req, timeout=30)
+          print(f"Sent day {day}: {a} or {b}")
+          PY
