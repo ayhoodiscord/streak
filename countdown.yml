@@ -1,0 +1,64 @@
+# Put this file at: .github/workflows/countdown.yml
+name: Daily Countdown
+
+on:
+  schedule:
+    - cron: "7 17 * * *"   # 00:07 WIB (17:07 UTC)
+  workflow_dispatch:        # manual test button
+
+permissions: {}
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Send countdown to Discord
+        env:
+          WEBHOOK_URL: ${{ secrets.WEBHOOK_URL }}
+          EVENT_NAME: "New Year 2027"
+          EVENT_DATE: "2027-01-01"   # YYYY-MM-DD
+        run: |
+          python3 - <<'PY'
+          import json, os, urllib.request
+          from datetime import datetime, timedelta, timezone
+
+          FIRE = "https://cdn.jsdelivr.net/gh/jdecked/twemoji@15.1.0/assets/72x72/1f525.png"
+          WIB = timezone(timedelta(hours=7))
+
+          name = os.environ["EVENT_NAME"]
+          now = datetime.now(WIB)
+          target = datetime.strptime(os.environ["EVENT_DATE"], "%Y-%m-%d").replace(tzinfo=WIB)
+          days = (target.date() - now.date()).days
+          if days < 0:
+              raise SystemExit("Event has passed, nothing sent.")
+
+          ts = int(target.timestamp())
+          title = f"{days} {'day' if days == 1 else 'days'} to go" if days else "It's today! 🎉"
+
+          payload = {
+              "username": "Ayhoo Countdown",
+              "avatar_url": FIRE,
+              "allowed_mentions": {"parse": []},
+              "embeds": [{
+                  "color": 0xFF6B1A,
+                  "author": {"name": "AYHOO • COUNTDOWN"},
+                  "title": title,
+                  "description": f"### {name}\nGet ready, it's almost time." if days else f"### {name}\nThe wait is over!",
+                  "thumbnail": {"url": FIRE},
+                  "fields": [
+                      {"name": "Date", "value": f"<t:{ts}:D>", "inline": True},
+                      {"name": "Starts", "value": f"<t:{ts}:R>", "inline": True},
+                  ],
+                  "footer": {"text": "Ayhoo • Updated daily"},
+                  "timestamp": now.isoformat(),
+              }],
+          }
+
+          req = urllib.request.Request(
+              os.environ["WEBHOOK_URL"],
+              data=json.dumps(payload).encode(),
+              headers={"Content-Type": "application/json", "User-Agent": "AyhooCountdown/1.0"},
+          )
+          urllib.request.urlopen(req, timeout=30)
+          print(title)
+          PY
